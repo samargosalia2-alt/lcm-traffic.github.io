@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Wave: LCM with Traffic Lights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--panel2:#1e2833;--line:#2a3644;--text:#e8edf2;--mute:#9aa8b6;--r:#ff4d4f;--y:#ffc53d;--g:#3ddc84}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.15}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+nav{flex:none;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .in{max-width:1040px;margin:0 auto;display:flex;gap:18px;align-items:center;height:46px;padding:0 20px;overflow-x:auto;white-space:nowrap}
+nav b{font-family:'Space Grotesk';margin-right:auto}
+nav a{color:var(--mute);text-decoration:none;font-size:13px}
+nav a.cur{color:var(--g);font-weight:600}
+main{flex:1;min-height:0}
+.page{display:none;height:100%;flex-direction:column}
+.page.active{display:flex;animation:in .25s ease}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.pbody{flex:1;min-height:0;overflow:auto;display:flex;padding:12px 20px;max-width:1040px;width:100%;margin:0 auto}
+.pbody>.in{margin:auto;width:100%}
+.pager{flex:none;border-top:1px solid var(--line);background:var(--panel)}
+.pager .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 20px}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--g)}
+.btn{display:inline-block;background:var(--g);color:#06210f;font-weight:600;padding:9px 18px;border-radius:10px;text-decoration:none;border:0;cursor:pointer;font-size:14px;font-family:inherit}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+h2{font-size:clamp(24px,4.2vh,34px);margin-bottom:4px}
+.lead{color:var(--mute);margin-bottom:14px;max-width:700px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h3{font-size:17px;margin:3px 0 5px}
+.card p{color:var(--mute);font-size:14px}
+.step{font-family:'Space Grotesk';color:var(--g);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.tl{background:#05080b;border:2px solid #2a3644;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:7px;width:56px;flex:none}
+.tl i{display:block;width:34px;height:34px;border-radius:50%;margin:auto;background:#1b232c;transition:background .15s,box-shadow .15s}
+.tl i.r.on{background:var(--r);box-shadow:0 0 18px var(--r)}.tl i.y.on{background:var(--y);box-shadow:0 0 18px var(--y)}.tl i.g.on{background:var(--g);box-shadow:0 0 18px var(--g)}
+.tl.sm{width:40px;padding:6px;gap:5px;border-radius:10px}.tl.sm i{width:22px;height:22px}
+.hero{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;margin-bottom:18px}
+.hero h1{font-size:clamp(30px,5.4vh+1vw,56px);margin-bottom:10px}.hero h1 span{color:var(--g)}
+.hero p{color:var(--mute);font-size:16px;max-width:520px}
+.heroLights{display:flex;gap:12px}
+.lane{background:var(--panel2);border-radius:12px;padding:10px 12px;display:flex;gap:12px;align-items:center}
+.lane .c{flex:1;min-width:0}
+.lane .val{font:700 22px 'Space Grotesk'}
+.lane label{font-size:12px;color:var(--mute)}
+.lane input{width:100%;accent-color:var(--g)}
+.lane .cnt{font-size:12px;color:var(--mute)}
+.flash{height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--panel2);font-weight:600;color:var(--mute);font-size:14px;transition:.2s}
+.flash.hit{background:var(--g);color:#06210f}
+.tlw{background:var(--panel2);border-radius:12px;padding:8px 12px}.tlw svg{width:100%;height:auto;display:block;max-height:22vh}
+.ctrl{display:flex;gap:8px;align-items:center}
+.ctrl label{color:var(--mute);font-size:13px;margin-left:auto}
+.ctrl select,.q input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.big{font:700 30px 'Space Grotesk';color:var(--g);line-height:1.1}
+.mult{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.55;color:var(--mute)}
+.mult b,.fac b.h{color:var(--g)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.fac{font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.7;margin-top:6px}
+.ic{font-size:24px;line-height:1}
+.eg{margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--g);background:rgba(61,220,132,.08);padding:6px 8px;border-radius:8px}
+.ucard p{font-size:13px}
+.q{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.fb{margin-top:10px;min-height:22px;font-weight:600}.ok{color:var(--g)}.no{color:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:760px){
+.g3,.g4,.g2,.hero{grid-template-columns:1fr}.hero .heroLights{display:none}
+nav .in{gap:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<nav><div class="in" id="nav"><b>🚦 Green Wave</b></div></nav>
+<main>
+
+<div class="page" id="p-home"><div class="pbody"><div class="in">
+  <header class="hero">
+    <div>
+      <h1>When do the lights <span>all turn green</span> together?</h1>
+      <p>A maths project on the Least Common Multiple (LCM). Traffic lights run on different timers, and the LCM tells us exactly when they sync up again.</p>
+    </div>
+    <div class="heroLights" id="heroLights"></div>
+  </header>
+  <div class="grid g3">
+    <div class="card"><div class="step">Step 1</div><h3>Start together</h3><p>At time 0 every light turns green at the same moment.</p></div>
+    <div class="card"><div class="step">Step 2</div><h3>Repeat at different speeds</h3><p>A 4 second light restarts at 4, 8, 12, 16… A 6 second light restarts at 6, 12, 18…</p></div>
+    <div class="card"><div class="step">Step 3</div><h3>Find the first match</h3><p>The first shared time is 12, so LCM(4, 6) = 12 seconds.</p></div>
+  </div>
+</div></div></div>
+
+<div class="page" id="p-simulator"><div class="pbody"><div class="in stack">
+  <div><h2>Traffic light simulator</h2><p class="lead" style="margin:0">Set each cycle length. A light is green for the first half of its cycle, then yellow, then red.</p></div>
+  <div class="grid g3" id="lanes"></div>
+  <div class="flash" id="flash">Waiting for the lights to sync…</div>
+  <div class="tlw"><svg id="tlsvg" viewBox="0 0 900 120"></svg></div>
+  <div class="ctrl">
+    <button class="btn" id="play">Pause</button>
+    <button class="btn ghost" id="reset">Restart</button>
+    <label>Speed <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+  </div>
+  <div class="grid g3">
+    <div class="card"><div class="step">LCM</div><div class="big" id="lcm">–</div><p id="lcmtxt"></p></div>
+    <div class="card"><div class="step">Clock</div><div class="big" id="clock">0</div><p>seconds. Syncs so far: <b id="syncs">0</b></p></div>
+    <div class="card"><div class="step">Multiples</div><div class="mult" id="mults"></div></div>
+  </div>
+</div></div></div>
+
+<div class="page" id="p-methods"><div class="pbody"><div class="in">
+  <h2>How the LCM is calculated</h2>
+  <p class="lead">Three ways to the same answer. The cards use the cycle lengths from your simulator.</p>
+  <div class="grid g3">
+    <div class="card"><div class="step">Method A</div><h3>List the multiples</h3><p>Write multiples of each number until one appears in every list. The first shared number is the LCM. Easy, but slow for big numbers.</p><div class="mult" id="mults2" style="margin-top:8px"></div></div>
+    <div class="card"><div class="step">Method B</div><h3>Prime factors</h3><p>Break each number into primes. Take every prime at its highest power, then multiply.</p><div class="fac" id="fac"></div></div>
+    <div class="card"><div class="step">Shortcut</div><h3>Using the GCD</h3><p>For two numbers: LCM(a, b) = a × b ÷ GCD(a, b).</p><div class="fac" id="gcdline"></div></div>
+  </div>
+</div></div></div>
+
+<div class="page" id="p-calculator"><div class="pbody"><div class="in">
+  <h2>LCM calculator</h2>
+  <p class="lead">Enter 2 to 4 whole numbers (1 to 1000) separated by commas.</p>
+  <div class="q" style="margin:0 0 14px"><input id="cin" type="text" value="12, 18" style="width:220px"><button class="btn" id="cgo">Calculate</button><span style="margin-left:auto;color:var(--mute)">LCM =</span><span class="big" id="cres">–</span></div>
+  <div class="grid g3">
+    <div class="card"><div class="step">Step 1</div><h3>List multiples</h3><div class="fac" id="cs1"></div></div>
+    <div class="card"><div class="step">Step 2</div><h3>Prime factors</h3><div class="fac" id="cs2"></div></div>
+    <div class="card"><div class="step">Step 3</div><h3>GCD formula</h3><div class="fac" id="cs3"></div></div>
+  </div>
+</div></div></div>
+
+<div class="page" id="p-usages"><div class="pbody"><div class="in">
+  <h2>Where the LCM is used</h2>
+  <p class="lead">Any time things repeat on different cycles, the LCM says when they line up again.</p>
+  <div class="grid g4">
+    <div class="card ucard"><div class="ic">🚦</div><h3>Traffic signals</h3><p>Lights restart together at the LCM of their cycles, giving coordinated "green waves".</p><div class="eg">30, 45 → 90 s</div></div>
+    <div class="card ucard"><div class="ic">🚌</div><h3>Timetables</h3><p>Two routes leaving every 12 and 18 minutes leave together again after the LCM.</p><div class="eg">12, 18 → 36 min</div></div>
+    <div class="card ucard"><div class="ic">➗</div><h3>Fractions</h3><p>The smallest common denominator is the LCM of the denominators.</p><div class="eg">1/4 + 1/6 = 5/12</div></div>
+    <div class="card ucard"><div class="ic">⚙️</div><h3>Gears</h3><p>Meshed gears return to their start after a number of teeth equal to the LCM.</p><div class="eg">12, 18 teeth → 36</div></div>
+    <div class="card ucard"><div class="ic">🎵</div><h3>Music</h3><p>Beats of 3 against 4 land together every LCM beats (polyrhythm).</p><div class="eg">3 vs 4 → 12 beats</div></div>
+    <div class="card ucard"><div class="ic">📅</div><h3>Rosters</h3><p>Teams rotating every 4 and 6 days work the same day again after the LCM.</p><div class="eg">4, 6 → 12 days</div></div>
+    <div class="card ucard"><div class="ic">🪐</div><h3>Calendars and cycles</h3><p>Repeating cycles, such as periods in whole years, realign after the LCM.</p><div class="eg">4, 7 years → 28</div></div>
+    <div class="card ucard"><div class="ic">🏭</div><h3>Factory timing</h3><p>Machines with different service intervals need a shared stop time.</p><div class="eg">20, 30, 50 → 300 min</div></div>
+  </div>
+</div></div></div>
+
+<div class="page" id="p-traffic"><div class="pbody"><div class="in">
+  <h2>Traffic signals in numbers</h2>
+  <p class="lead">Engineers choose cycle lengths that share factors so lights line up. See how the numbers change the wait.</p>
+  <div class="card">
+    <table>
+      <tr><th>Cycles (s)</th><th>LCM (s)</th><th>Syncs per hour</th><th>Why</th></tr>
+      <tr><td>30, 60, 90</td><td>180</td><td>20</td><td>Many shared factors, so they sync often</td></tr>
+      <tr><td>40, 60, 80</td><td>240</td><td>15</td><td>Common factor of 20</td></tr>
+      <tr><td>45, 50, 70</td><td>3150</td><td>1.14</td><td>Awkward factors, so rarely in sync</td></tr>
+      <tr><td>7, 11, 13</td><td>1001</td><td>3.6</td><td>All prime, so LCM is the full product</td></tr>
+    </table>
+  </div>
+</div></div></div>
+
+<div class="page" id="p-challenge"><div class="pbody"><div class="in">
+  <h2>Challenge</h2>
+  <p class="lead">Test yourself. Answer, then check.</p>
+  <div class="card">
+    <h3 id="qtext" style="font-size:19px;margin:0"></h3>
+    <div class="q"><input id="ans" type="number" inputmode="numeric" placeholder="seconds" style="width:130px"><button class="btn" id="check">Check</button><button class="btn ghost" id="next">New question</button></div>
+    <div class="fb" id="fb"></div>
+  </div>
+</div></div></div>
+
+<div class="page" id="p-summary"><div class="pbody"><div class="in">
+  <h2>Project summary</h2>
+  <p class="lead">What we found.</p>
+  <div class="grid g3">
+    <div class="card"><div class="step">Question</div><h3>When do lights sync?</h3><p>If several lights restart their cycle at the same instant, when do they next restart together?</p></div>
+    <div class="card"><div class="step">Finding</div><h3>The LCM</h3><p>The answer is always the LCM of the cycle lengths. Lights with a shared factor sync much sooner than coprime ones.</p></div>
+    <div class="card"><div class="step">Takeaway</div><h3>Small to huge</h3><p>LCM(a, b, c) can be as small as the largest cycle, or as large as a × b × c when they are pairwise coprime.</p></div>
+  </div>
+</div></div></div>
+
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm2=(a,b)=>a/gcd(a,b)*b;
+const COL=['#ff7a7a','#ffc53d','#5ab0ff'];
+const N=[4,6,9];
+let t=0,playing=true,speed=2,syncs=0;
+
+const lightHTML=cls=>`<div class="tl ${cls||''}"><i class="r"></i><i class="y"></i><i class="g"></i></div>`;
+function setLight(el,p){const [r,y,g]=el.querySelectorAll('i');g.classList.toggle('on',p<.5);y.classList.toggle('on',p>=.5&&p<.6);r.classList.toggle('on',p>=.6)}
+const primeFactors=n=>{const f={};for(let p=2;p*p<=n;p++)while(n%p===0){f[p]=(f[p]||0)+1;n/=p}if(n>1)f[n]=(f[n]||0)+1;return f};
+const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+const facStr=f=>Object.entries(f).map(([p,e])=>p+(e>1?sup(e):'')).join(' × ')||'1';
+
+const hero=$('#heroLights');
+[0,1,2].forEach(()=>hero.insertAdjacentHTML('beforeend',lightHTML()));
+const heroEls=[...hero.children];
+
+const lanes=$('#lanes');
+N.forEach((n,i)=>lanes.insertAdjacentHTML('beforeend',`<div class="lane">${lightHTML('sm')}<div class="c"><div class="val" id="v${i}">${n}s</div><label>Light ${'ABC'[i]} cycle</label><input type="range" min="2" max="15" value="${n}" data-i="${i}"><div class="cnt" id="c${i}"></div></div></div>`));
+const laneEls=[...lanes.querySelectorAll('.tl')];
+lanes.addEventListener('input',e=>{const i=+e.target.dataset.i;N[i]=+e.target.value;$('#v'+i).textContent=N[i]+'s';restart();info()});
+
+const L=()=>N.reduce(lcm2);
+
+function multsHTML(nums,l,max){
+  return nums.map((n,i)=>{
+    const total=l/n,shown=Math.min(total,max),a=[];
+    for(let k=1;k<=shown;k++)a.push(k*n===l?`<b>${k*n}</b>`:k*n);
+    return `<div><span class="dot" style="background:${COL[i]||'#fff'}"></span>${n}: ${a.join(', ')}${total>shown?`, … , <b>${l}</b>`:''}</div>`;
+  }).join('');
+}
+
+function info(){
+  const l=L();
+  $('#lcm').textContent=l+' s';
+  $('#lcmtxt').textContent=`LCM(${N.join(', ')}) = ${l}`;
+  $('#mults').innerHTML=multsHTML(N,l,6);
+  $('#mults2').innerHTML=multsHTML(N,l,8);
+  N.forEach((n,i)=>$('#c'+i).textContent=`restarts ${l/n}× by ${l}s`);
+  const hi={};let fh='';
+  N.forEach(n=>{const f=primeFactors(n);Object.entries(f).forEach(([p,e])=>{hi[p]=Math.max(hi[p]||0,e)});fh+=`${n} = ${facStr(f)}<br>`});
+  fh+=`<b class="h">LCM = ${facStr(hi)} = ${l}</b>`;
+  $('#fac').innerHTML=fh;
+  const a=N[0],b=N[1],g=gcd(a,b);
+  $('#gcdline').innerHTML=`Using A and B:<br>GCD(${a}, ${b}) = ${g}<br>LCM = ${a} × ${b} ÷ ${g} = <b class="h">${a*b/g}</b>`;
+  drawTimeline();
+}
+
+function drawTimeline(){
+  const l=L(),x0=50,x1=880;let s='';
+  N.forEach((n,i)=>{
+    const y=18+i*26;
+    s+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#2a3644"/><text x="14" y="${y+5}" fill="${COL[i]}" font-size="14" font-weight="700">${'ABC'[i]}</text>`;
+    const cnt=l/n;
+    for(let k=0;k<=cnt;k++)s+=`<circle cx="${x0+(k*n/l)*(x1-x0)}" cy="${y}" r="${cnt>120?1.5:4}" fill="${COL[i]}"/>`;
+  });
+  s+=`<text x="${x0}" y="112" fill="#9aa8b6" font-size="12">0</text><text x="${x1}" y="112" fill="#3ddc84" font-size="13" text-anchor="end" font-weight="700">${l}s (LCM)</text>`;
+  s+=`<line x1="${x1}" x2="${x1}" y1="4" y2="96" stroke="#3ddc84" stroke-dasharray="4 4"/><line id="head" x1="${x0}" x2="${x0}" y1="4" y2="96" stroke="#fff" stroke-width="2"/>`;
+  $('#tlsvg').innerHTML=s;
+}
+
+function restart(){t=0;syncs=0;$('#syncs').textContent=0;const f=$('#flash');f.className='flash';f.textContent='Waiting for the lights to sync…'}
+$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'Pause':'Play'};
+$('#reset').onclick=restart;
+$('#speed').onchange=e=>speed=+e.target.value;
+
+let prev=performance.now(),flashT=0;
+function frame(now){
+  const dt=Math.min((now-prev)/1000,.2);prev=now;
+  if(playing){
+    const old=t;t+=dt*speed;const l=L();
+    if(Math.floor(t/l)>Math.floor(old/l)){
+      syncs++;$('#syncs').textContent=syncs;
+      const f=$('#flash');f.className='flash hit';f.textContent=`All green together at ${Math.floor(t/l)*l}s 🟢🟢🟢`;flashT=1.4;
+    }
+  }
+  if(flashT>0){flashT-=dt;if(flashT<=0)$('#flash').className='flash'}
+  laneEls.forEach((el,i)=>setLight(el,(t%N[i])/N[i]));
+  heroEls.forEach((el,i)=>setLight(el,((now/1000)%[4,6,9][i])/[4,6,9][i]));
+  $('#clock').textContent=Math.floor(t);
+  const h=$('#head');if(h){const x=50+((t%L())/L())*830;h.setAttribute('x1',x);h.setAttribute('x2',x)}
+  requestAnimationFrame(frame);
+}
+info();requestAnimationFrame(frame);
+
+// challenge
+let ans=0;
+function newQ(){
+  const sets=[[4,6],[6,8],[5,10,15],[3,4,5],[6,9,12],[8,12],[7,9],[10,12,15],[4,9,14]];
+  const s=sets[Math.floor(Math.random()*sets.length)];
+  ans=s.reduce(lcm2);
+  $('#qtext').textContent=`Lights with timers of ${s.join(', ')} seconds all turn green at 0. After how many seconds do they next turn green together?`;
+  $('#ans').value='';$('#fb').textContent='';
+}
+$('#check').onclick=()=>{
+  const v=+$('#ans').value,f=$('#fb');if(!v){f.textContent='';return}
+  f.className='fb '+(v===ans?'ok':'no');
+  f.textContent=v===ans?`Correct! The LCM is ${ans}.`:'Not quite. List multiples of each number and find the first match.';
+};
+$('#next').onclick=newQ;newQ();
+
+// calculator
+function calc(){
+  const nums=$('#cin').value.split(/[\s,]+/).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=1000).slice(0,4);
+  if(nums.length<2){$('#cres').textContent='–';$('#cs1').textContent='Enter at least two whole numbers.';$('#cs2').textContent='';$('#cs3').textContent='';return}
+  const l=nums.reduce(lcm2);
+  $('#cres').textContent=l;
+  $('#cs1').innerHTML=multsHTML(nums,l,6)+'<br>First number in every list = LCM.';
+  const hi={};let h='';
+  nums.forEach(n=>{const f=primeFactors(n);Object.entries(f).forEach(([p,e])=>{hi[p]=Math.max(hi[p]||0,e)});h+=`${n} = ${facStr(f)}<br>`});
+  $('#cs2').innerHTML=h+`<b class="h">LCM = ${facStr(hi)} = ${l}</b>`;
+  let acc=nums[0],g3='';
+  for(let i=1;i<nums.length;i++){const g=gcd(acc,nums[i]),r=acc/g*nums[i];g3+=`LCM(${acc}, ${nums[i]}) = ${acc}×${nums[i]}÷${g} = <b class="h">${r}</b><br>`;acc=r}
+  $('#cs3').innerHTML=g3;
+}
+$('#cgo').onclick=calc;
+$('#cin').addEventListener('keydown',e=>{if(e.key==='Enter')calc()});
+calc();
+
+// pages
+const PAGES=[['home','Idea'],['simulator','Simulator'],['methods','Methods'],['calculator','Calculator'],['usages','Usages'],['traffic','Traffic'],['challenge','Challenge'],['summary','Summary']];
+PAGES.forEach(([id,name],i)=>{
+  $('#nav').insertAdjacentHTML('beforeend',`<a href="#${id}">${name}</a>`);
+  const prev=PAGES[i-1],next=PAGES[i+1];
+  const dots=PAGES.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
+  $('#p-'+id).insertAdjacentHTML('beforeend',`<div class="pager"><div class="in">${prev?`<a class="btn ghost" href="#${prev[0]}">← ${prev[1]}</a>`:'<span></span>'}<div class="dots">${dots}</div>${next?`<a class="btn" href="#${next[0]}">Next: ${next[1]} →</a>`:'<a class="btn" href="#home">Back to start</a>'}</div></div>`);
+});
+function route(){
+  let id=location.hash.slice(1);if(!PAGES.some(p=>p[0]===id))id='home';
+  PAGES.forEach(([p])=>$('#p-'+p).classList.toggle('active',p===id));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+id));
+  if(id==='simulator')restart();
+}
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
