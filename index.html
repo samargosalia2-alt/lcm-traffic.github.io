@@ -3,325 +3,544 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Green Wave: LCM with Traffic Lights</title>
+<title>Green Wave: an LCM Traffic Light Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1419;--panel:#171e26;--panel2:#1e2833;--line:#2a3644;--text:#e8edf2;--mute:#9aa8b6;--r:#ff4d4f;--y:#ffc53d;--g:#3ddc84}
+:root{--bg:#070b11;--panel:#111923;--panel2:#18222e;--line:#243242;--text:#eaf0f6;--mute:#8d9cad;--r:#ff5a5f;--y:#ffc83d;--g:#35e08a}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden}
-body{background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
-h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.15}
-.app{height:100vh;height:100dvh;display:flex;flex-direction:column}
-nav{flex:none;background:var(--panel);border-bottom:1px solid var(--line)}
-nav .in{max-width:1040px;margin:0 auto;display:flex;gap:18px;align-items:center;height:46px;padding:0 20px;overflow-x:auto;white-space:nowrap}
-nav b{font-family:'Space Grotesk';margin-right:auto}
-nav a{color:var(--mute);text-decoration:none;font-size:13px}
-nav a.cur{color:var(--g);font-weight:600}
-main{flex:1;min-height:0}
-.page{display:none;height:100%;flex-direction:column}
-.page.active{display:flex;animation:in .25s ease}
-@keyframes in{from{opacity:0}to{opacity:1}}
-.pbody{flex:1;min-height:0;overflow:auto;display:flex;padding:12px 20px;max-width:1040px;width:100%;margin:0 auto}
-.pbody>.in{margin:auto;width:100%}
-.pager{flex:none;border-top:1px solid var(--line);background:var(--panel)}
-.pager .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 20px}
-.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--g)}
-.btn{display:inline-block;background:var(--g);color:#06210f;font-weight:600;padding:9px 18px;border-radius:10px;text-decoration:none;border:0;cursor:pointer;font-size:14px;font-family:inherit}
-.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-h2{font-size:clamp(24px,4.2vh,34px);margin-bottom:4px}
-.lead{color:var(--mute);margin-bottom:14px;max-width:700px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.card h3{font-size:17px;margin:3px 0 5px}
-.card p{color:var(--mute);font-size:14px}
-.step{font-family:'Space Grotesk';color:var(--g);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
-.grid{display:grid;gap:12px}
-.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
-.tl{background:#05080b;border:2px solid #2a3644;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:7px;width:56px;flex:none}
-.tl i{display:block;width:34px;height:34px;border-radius:50%;margin:auto;background:#1b232c;transition:background .15s,box-shadow .15s}
-.tl i.r.on{background:var(--r);box-shadow:0 0 18px var(--r)}.tl i.y.on{background:var(--y);box-shadow:0 0 18px var(--y)}.tl i.g.on{background:var(--g);box-shadow:0 0 18px var(--g)}
-.tl.sm{width:40px;padding:6px;gap:5px;border-radius:10px}.tl.sm i{width:22px;height:22px}
-.hero{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;margin-bottom:18px}
-.hero h1{font-size:clamp(30px,5.4vh+1vw,56px);margin-bottom:10px}.hero h1 span{color:var(--g)}
-.hero p{color:var(--mute);font-size:16px;max-width:520px}
-.heroLights{display:flex;gap:12px}
-.lane{background:var(--panel2);border-radius:12px;padding:10px 12px;display:flex;gap:12px;align-items:center}
-.lane .c{flex:1;min-width:0}
-.lane .val{font:700 22px 'Space Grotesk'}
-.lane label{font-size:12px;color:var(--mute)}
-.lane input{width:100%;accent-color:var(--g)}
-.lane .cnt{font-size:12px;color:var(--mute)}
-.flash{height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--panel2);font-weight:600;color:var(--mute);font-size:14px;transition:.2s}
-.flash.hit{background:var(--g);color:#06210f}
-.tlw{background:var(--panel2);border-radius:12px;padding:8px 12px}.tlw svg{width:100%;height:auto;display:block;max-height:22vh}
-.ctrl{display:flex;gap:8px;align-items:center}
-.ctrl label{color:var(--mute);font-size:13px;margin-left:auto}
-.ctrl select,.q input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px}
-.stack{display:flex;flex-direction:column;gap:10px}
-.big{font:700 30px 'Space Grotesk';color:var(--g);line-height:1.1}
-.mult{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.55;color:var(--mute)}
-.mult b,.fac b.h{color:var(--g)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-.fac{font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.7;margin-top:6px}
-.ic{font-size:24px;line-height:1}
-.eg{margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--g);background:rgba(61,220,132,.08);padding:6px 8px;border-radius:8px}
-.ucard p{font-size:13px}
-.q{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.fb{margin-top:10px;min-height:22px;font-weight:600}.ok{color:var(--g)}.no{color:var(--r)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+body{background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3,.big{font-family:'Space Grotesk',sans-serif;line-height:1.1}
+.ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1040px;margin:0 auto}
+.hud{flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;height:52px}
+.brand{display:flex;align-items:center;gap:8px;font:700 17px 'Space Grotesk'}
+.brand .ico{width:26px;height:26px;color:var(--text)}
+.pips{display:flex;gap:5px;margin:0 auto}
+.pip{width:18px;height:6px;border-radius:3px;background:var(--line)}
+.pip.done{background:var(--g)}.pip.cur{background:#fff}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:3px}
+.chip b{color:var(--g);font:700 15px 'Space Grotesk';margin-left:4px}
+.heart{width:18px;height:18px;color:var(--r)}.heart.lost{color:var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(#4dea9c,#2fcf7d);color:#04230f;font-weight:600;padding:10px 20px;border-radius:12px;border:0;cursor:pointer;font-size:15px;font-family:inherit;box-shadow:0 4px 16px rgba(53,224,138,.25);transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:10px}
+.btn.lg{padding:14px 34px;font-size:18px;border-radius:14px}
+.stage{flex:1;min-height:0;position:relative}
+.screen{display:none;position:absolute;inset:0;overflow:auto}.screen.on{display:flex;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tl{background:linear-gradient(#0a0f15,#05080b);border:2px solid #2b3846;border-radius:16px;padding:9px;display:flex;flex-direction:column;gap:8px;width:60px;margin:0 auto;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.tl i{display:block;width:38px;height:38px;border-radius:50%;margin:auto;background:#17202a;transition:background .1s,box-shadow .1s}
+.tl i.r.on{background:var(--r);box-shadow:0 0 24px var(--r)}.tl i.y.on{background:var(--y);box-shadow:0 0 24px var(--y)}.tl i.g.on{background:var(--g);box-shadow:0 0 24px var(--g)}
+#s-start{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:20px;background:radial-gradient(600px 300px at 50% 35%,rgba(53,224,138,.10),transparent)}
+#s-start h1{font-size:clamp(38px,8vh+1vw,72px)}#s-start h1 span{color:var(--g)}
+#s-start p{color:var(--mute);font-size:18px}
+.startLights{display:flex;gap:16px}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.intro{margin:auto;width:100%;max-width:860px;padding:14px 20px;display:flex;flex-direction:column;gap:14px}
+.intro h2{font-size:clamp(28px,5.5vh,40px)}
+.istep{font:700 12px 'Space Grotesk';color:var(--g);letter-spacing:.14em}
+.ilead{color:var(--mute);font-size:18px}.ilead b{color:var(--text)}
+.demo{display:grid;grid-template-columns:auto 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.dbox{text-align:center;padding:16px 28px}
+.dlights{display:flex;gap:28px;justify-content:center}
+.dp .lab{font:700 14px 'Space Grotesk';margin-top:6px}
+.dclock{font:700 30px 'Space Grotesk';color:var(--g);margin-top:6px}
+.dnote{font-size:12px;color:var(--mute);min-height:18px}
+.dtext{display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:17px}
+.dtext em{color:var(--g);font-style:normal;font-weight:700}
+.dtext .res{font:700 24px 'Space Grotesk';color:var(--g);margin-top:4px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.legend span{background:var(--panel2);border-radius:20px;padding:3px 12px;font-size:13px;color:var(--mute);display:inline-flex;align-items:center}
+.dt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.dt.g{background:var(--g);box-shadow:0 0 8px var(--g)}.dt.y{background:var(--y)}.dt.r{background:var(--r)}
+.ib{width:58px;height:58px;border-radius:16px;background:rgba(53,224,138,.12);display:grid;place-items:center;margin:0 auto;color:var(--g)}
+.ib .ico{width:30px;height:30px}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.steps4 .card{text-align:center;padding:18px 12px}
+.steps4 h3{font-size:18px;margin:10px 0 4px}.steps4 p{font-size:13px;color:var(--mute)}
+.note{color:var(--mute);font-size:14px;text-align:center}.note b{color:var(--g)}
+#s-game{flex-direction:column;overflow:hidden}
+.scene{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:18px 18px 0 0;
+ background:radial-gradient(1.5px 1.5px at 12% 18%,#fff9,transparent),radial-gradient(1.5px 1.5px at 38% 10%,#fff7,transparent),radial-gradient(1.5px 1.5px at 66% 22%,#fff8,transparent),radial-gradient(1.5px 1.5px at 88% 12%,#fff7,transparent),radial-gradient(1.5px 1.5px at 52% 30%,#fff6,transparent),linear-gradient(#070d18,#14243a 70%)}
+.city{position:absolute;left:0;right:0;bottom:27%;width:100%;height:30%}
+.poles{position:absolute;left:20%;right:5%;top:14px;bottom:27%;display:flex;justify-content:space-around;align-items:stretch}
+.pole{display:flex;flex-direction:column;align-items:center}
+.post{flex:1;min-height:8px;width:7px;background:linear-gradient(90deg,#2b3846,#46586b,#2b3846);border-radius:3px 3px 0 0}
+.pole .lab{margin:7px 0 2px;font:700 14px 'Space Grotesk';background:#0b121b;border:1px solid var(--line);border-radius:12px;padding:2px 10px;white-space:nowrap}
+.pole .ph{font:12px ui-monospace,Menlo,monospace;color:var(--mute);margin-bottom:4px}
+.road{position:absolute;left:0;right:0;bottom:0;height:27%;min-height:64px;background:linear-gradient(#27303a,#1b222a);border-top:4px solid #3a4553}
+.road:before{content:"";position:absolute;left:0;right:0;top:55%;border-top:3px dashed #5a6676}
+.stop{position:absolute;left:14%;top:0;bottom:0;border-left:5px solid #fff;opacity:.5}
+.car{position:absolute;left:3%;bottom:calc(13% - 8px);width:78px;height:48px;transition:left 1.2s cubic-bezier(.5,0,.8,.6);filter:drop-shadow(0 6px 4px rgba(0,0,0,.5))}
+.car svg{width:100%;height:100%;display:block;overflow:visible}
+.car.crash{animation:shake .4s 2;transition:left .9s ease-in}
+@keyframes shake{25%{transform:translateY(-6px) rotate(-6deg)}75%{transform:translateY(2px) rotate(5deg)}}
+.clock{position:absolute;left:14px;top:12px;background:rgba(7,11,17,.75);border:1px solid var(--line);border-radius:14px;padding:6px 14px;font:700 30px 'Space Grotesk';color:var(--g);backdrop-filter:blur(4px)}
+.banner{position:absolute;left:0;right:0;bottom:31%;text-align:center;font:700 22px 'Space Grotesk';color:var(--g);opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 2px 10px #000}
+.banner.on{opacity:1}
+.panel{flex:none;background:var(--panel);border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.qt{font-weight:600;font-size:16px}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctrl .sp{flex:1}
+.ctrl input{width:104px;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:6px;font:700 24px 'Space Grotesk';text-align:center}
+.ctrl input:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px rgba(53,224,138,.18)}
+.stepb{width:40px;height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--text);cursor:pointer;display:grid;place-items:center}
+.stepb .ico{width:18px;height:18px;stroke-width:2.2}
+.hintbox{display:none;font:12px/1.6 ui-monospace,Menlo,monospace;color:var(--mute);background:var(--bg);border-radius:10px;padding:6px 10px}
+.hintbox.on{display:block}
+.modal{position:fixed;inset:0;background:rgba(4,7,11,.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;max-width:480px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.mcard{max-height:94vh;overflow:auto}
+.mcard h2{font-size:30px;margin-bottom:6px}
+.mcard p{color:var(--mute);margin:6px 0}.mcard p b{color:var(--text)}
+.stars{display:flex;gap:8px;justify-content:center;margin:4px 0}
+.star{width:40px;height:40px;color:var(--line)}.star.on{color:var(--y);filter:drop-shadow(0 0 8px rgba(255,200,61,.5))}
+.trophy{width:72px;height:72px;color:var(--y);margin:4px auto;display:block;stroke-width:1.6}
+.sum{font-size:13px;color:var(--mute)}.sum b{color:var(--text)}
+.total{font:700 38px 'Space Grotesk';color:var(--g);margin:4px 0 12px}
+.mcard.wide{max-width:860px;text-align:left}
+.mcard .top{display:flex;justify-content:space-between;align-items:center}
+.mcard.wide h2{margin:0}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs .on{background:var(--g);color:#04230f;border-color:var(--g)}
+.grid{display:grid;gap:10px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.mini{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;color:var(--mute)}
+.mini h3{font-size:15px;color:var(--text);margin:6px 0 4px}
+.mini .e{font:12px ui-monospace,Menlo,monospace;color:var(--g);margin-top:4px}
+.mini .i{color:var(--g)}.mini .i .ico{width:24px;height:24px}
+.src{font-size:12px;color:var(--mute);margin:-4px 0 10px}
+#boardList{max-height:52vh;overflow:auto}
+.rk{display:grid;grid-template-columns:44px 1fr auto 70px;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;font-size:15px}
+.rk:nth-child(odd){background:var(--panel2)}
+.rk.me{outline:2px solid var(--g)}
+.rk .rn{min-width:26px;height:26px;padding:0 7px;border-radius:13px;justify-self:start;display:grid;place-items:center;font:700 13px 'Space Grotesk';background:var(--line)}
+.rk .r1{background:var(--y);color:#241a00}.rk .r2{background:#c4ccd6;color:#1b2430}.rk .r3{background:#d08a4e;color:#2a1604}
+.rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .lv{color:var(--mute);font-size:12px}
+.rk .sc{font:700 17px 'Space Grotesk';color:var(--g);text-align:right}
+.bmsg{color:var(--mute);padding:18px;text-align:center}
+.nickrow{margin:0 0 14px}
+.nickrow input{width:100%;max-width:240px;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font:600 16px Inter,sans-serif;text-align:center}
+.nickrow input:focus{outline:0;border-color:var(--g)}
 @media(max-width:760px){
-.g3,.g4,.g2,.hero{grid-template-columns:1fr}.hero .heroLights{display:none}
-nav .in{gap:12px}
+.hud{gap:8px;padding:0 10px}.brand span{display:none}.pips{display:none}.hud .sp{flex:1}.hud .btn.sm{font-size:0;gap:0;padding:7px 9px}.hud .btn.sm .ico{font-size:16px}
+.g3,.g4,.steps4{grid-template-columns:1fr 1fr}.demo{grid-template-columns:1fr}
+.tl{width:46px;padding:6px;gap:5px}.tl i{width:26px;height:26px}.poles{left:16%}.clock{font-size:24px}
 }
+@media(max-height:660px){.tl{width:48px;padding:6px;gap:5px}.tl i{width:26px;height:26px}.panel{padding:8px 14px;gap:6px}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-light" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.7" fill="#ff5a5f" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="#ffc83d" stroke="none"/><circle cx="12" cy="17" r="1.7" fill="#35e08a" stroke="none"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5" stroke-width="2.2"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6l-6 6 6 6" stroke-width="2.2"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" stroke-width="2.2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-width="2.2"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" stroke-width="2.4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" stroke-width="2.4"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h14v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 13h2M14 13h2M8 17h2M14 17h2"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2c3 2 5 6 5 10l-2 3H9l-2-3c0-4 2-8 5-10z"/><circle cx="12" cy="9" r="1.6"/><path d="M9 15l-2 5 5-2M15 15l2 5-5-2"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16"/><circle cx="8" cy="19.5" r="1.4"/><circle cx="16" cy="19.5" r="1.4"/></symbol>
+<symbol id="i-divide" viewBox="0 0 24 24"><path d="M5 12h14"/><circle cx="12" cy="6" r="1.4"/><circle cx="12" cy="18" r="1.4"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/></symbol>
+<symbol id="i-factory" viewBox="0 0 24 24"><path d="M3 20V10l6 4v-4l6 4V6h3v14z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8"/></symbol>
+</defs></svg>
+
 <div class="app">
-<nav><div class="in" id="nav"><b>🚦 Green Wave</b></div></nav>
-<main>
+  <div class="hud">
+    <div class="brand"><svg class="ico"><use href="#i-light"/></svg><span>Green Wave</span></div>
+    <div class="pips" id="pips"></div>
+    <div class="chip" id="hLives"></div>
+    <div class="chip">Score<b id="hScore">0</b></div>
+    <button class="btn ghost sm" id="homeNav"><svg class="ico"><use href="#i-home"/></svg>Home</button>
+    <button class="btn ghost sm" id="rankNav"><svg class="ico"><use href="#i-trophy"/></svg>Ranks</button>
+    <button class="btn ghost sm" id="learnBtn"><svg class="ico"><use href="#i-book"/></svg>Learn</button>
+  </div>
+  <div class="stage">
 
-<div class="page" id="p-home"><div class="pbody"><div class="in">
-  <header class="hero">
-    <div>
-      <h1>When do the lights <span>all turn green</span> together?</h1>
-      <p>A maths project on the Least Common Multiple (LCM). Traffic lights run on different timers, and the LCM tells us exactly when they sync up again.</p>
+    <div class="screen on" id="s-start">
+      <div class="startLights" id="startLights"></div>
+      <h1>Find the <span>green wave</span></h1>
+      <p>When do all the lights turn green together?</p>
+      <div class="row"><button class="btn lg" id="playBtn"><svg class="ico"><use href="#i-play"/></svg>Start</button><button class="btn ghost" id="skipBtn">Skip intro</button><button class="btn ghost" id="rankBtn0"><svg class="ico"><use href="#i-trophy"/></svg>Leaderboard</button></div>
+      <div id="best" style="color:var(--mute);font-size:13px"></div>
     </div>
-    <div class="heroLights" id="heroLights"></div>
-  </header>
-  <div class="grid g3">
-    <div class="card"><div class="step">Step 1</div><h3>Start together</h3><p>At time 0 every light turns green at the same moment.</p></div>
-    <div class="card"><div class="step">Step 2</div><h3>Repeat at different speeds</h3><p>A 4 second light restarts at 4, 8, 12, 16… A 6 second light restarts at 6, 12, 18…</p></div>
-    <div class="card"><div class="step">Step 3</div><h3>Find the first match</h3><p>The first shared time is 12, so LCM(4, 6) = 12 seconds.</p></div>
-  </div>
-</div></div></div>
 
-<div class="page" id="p-simulator"><div class="pbody"><div class="in stack">
-  <div><h2>Traffic light simulator</h2><p class="lead" style="margin:0">Set each cycle length. A light is green for the first half of its cycle, then yellow, then red.</p></div>
-  <div class="grid g3" id="lanes"></div>
-  <div class="flash" id="flash">Waiting for the lights to sync…</div>
-  <div class="tlw"><svg id="tlsvg" viewBox="0 0 900 120"></svg></div>
-  <div class="ctrl">
-    <button class="btn" id="play">Pause</button>
-    <button class="btn ghost" id="reset">Restart</button>
-    <label>Speed <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option><option value="10">10×</option></select></label>
-  </div>
-  <div class="grid g3">
-    <div class="card"><div class="step">LCM</div><div class="big" id="lcm">–</div><p id="lcmtxt"></p></div>
-    <div class="card"><div class="step">Clock</div><div class="big" id="clock">0</div><p>seconds. Syncs so far: <b id="syncs">0</b></p></div>
-    <div class="card"><div class="step">Multiples</div><div class="mult" id="mults"></div></div>
-  </div>
-</div></div></div>
+    <div class="screen" id="s-intro1"><div class="intro">
+      <div class="istep">1 / 2</div>
+      <h2>What's the LCM?</h2>
+      <p class="ilead">The <b>first time</b> all the lights restart together.</p>
+      <div class="demo">
+        <div class="card dbox">
+          <div class="dlights" id="demoLights"></div>
+          <div class="dclock" id="demoClock">0s</div>
+          <div class="dnote" id="demoNote">Both green at 0 s</div>
+        </div>
+        <div class="card dtext">
+          <div><b>A</b> &nbsp;4 · 8 · <em>12</em> · 16</div>
+          <div><b>B</b> &nbsp;6 · <em>12</em> · 18</div>
+          <div class="res">LCM(4, 6) = 12</div>
+          <div class="legend"><span><i class="dt g"></i>restart</span><span><i class="dt y"></i>next</span><span><i class="dt r"></i>wait</span></div>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between"><button class="btn ghost" id="i1back"><svg class="ico"><use href="#i-left"/></svg>Back</button><button class="btn" id="i1next">How to play<svg class="ico"><use href="#i-right"/></svg></button></div>
+    </div></div>
 
-<div class="page" id="p-methods"><div class="pbody"><div class="in">
-  <h2>How the LCM is calculated</h2>
-  <p class="lead">Three ways to the same answer. The cards use the cycle lengths from your simulator.</p>
-  <div class="grid g3">
-    <div class="card"><div class="step">Method A</div><h3>List the multiples</h3><p>Write multiples of each number until one appears in every list. The first shared number is the LCM. Easy, but slow for big numbers.</p><div class="mult" id="mults2" style="margin-top:8px"></div></div>
-    <div class="card"><div class="step">Method B</div><h3>Prime factors</h3><p>Break each number into primes. Take every prime at its highest power, then multiply.</p><div class="fac" id="fac"></div></div>
-    <div class="card"><div class="step">Shortcut</div><h3>Using the GCD</h3><p>For two numbers: LCM(a, b) = a × b ÷ GCD(a, b).</p><div class="fac" id="gcdline"></div></div>
-  </div>
-</div></div></div>
+    <div class="screen" id="s-intro2"><div class="intro">
+      <div class="istep">2 / 2</div>
+      <h2>How to play</h2>
+      <div class="steps4">
+        <div class="card"><div class="ib"><svg class="ico"><use href="#i-eye"/></svg></div><h3>Look</h3><p>All lights start green at 0 s</p></div>
+        <div class="card"><div class="ib"><svg class="ico"><use href="#i-calc"/></svg></div><h3>Solve</h3><p>Find the LCM</p></div>
+        <div class="card"><div class="ib"><svg class="ico"><use href="#i-rocket"/></svg></div><h3>Launch</h3><p>Type the seconds, go</p></div>
+        <div class="card"><div class="ib"><svg class="ico"><use href="#i-star"/></svg></div><h3>Score</h3><p>Right: stars. Wrong: lose a life</p></div>
+      </div>
+      <p class="note">The number under a light shows its progress. <b>0</b> = just restarted. Every light must show 0.</p>
+      <div class="row" style="justify-content:space-between"><button class="btn ghost" id="i2back"><svg class="ico"><use href="#i-left"/></svg>Back</button><button class="btn lg" id="i2play"><svg class="ico"><use href="#i-play"/></svg>Play</button></div>
+    </div></div>
 
-<div class="page" id="p-calculator"><div class="pbody"><div class="in">
-  <h2>LCM calculator</h2>
-  <p class="lead">Enter 2 to 4 whole numbers (1 to 1000) separated by commas.</p>
-  <div class="q" style="margin:0 0 14px"><input id="cin" type="text" value="12, 18" style="width:220px"><button class="btn" id="cgo">Calculate</button><span style="margin-left:auto;color:var(--mute)">LCM =</span><span class="big" id="cres">–</span></div>
-  <div class="grid g3">
-    <div class="card"><div class="step">Step 1</div><h3>List multiples</h3><div class="fac" id="cs1"></div></div>
-    <div class="card"><div class="step">Step 2</div><h3>Prime factors</h3><div class="fac" id="cs2"></div></div>
-    <div class="card"><div class="step">Step 3</div><h3>GCD formula</h3><div class="fac" id="cs3"></div></div>
-  </div>
-</div></div></div>
+    <div class="screen" id="s-game">
+      <div class="scene" id="scene">
+        <div class="clock" id="clock">0s</div>
+        <svg class="city" viewBox="0 0 1000 100" preserveAspectRatio="none"><path fill="#0c1520" d="M0 100V60h40V40h50v30h30V30h45v50h40V50h60V20h40v60h50V45h45V65h50V35h55v45h40V55h60V25h45v55h50V60h40V40h50V70h60V50h70V30h80V60h60V100z"/></svg>
+        <div class="poles" id="poles"></div>
+        <div class="road"><div class="stop"></div></div>
+        <div class="car" id="car"></div>
+        <div class="banner" id="banner"></div>
+      </div>
+      <div class="panel">
+        <div class="qt">All green now. When again?</div>
+        <div class="ctrl">
+          <button class="stepb" id="minus"><svg class="ico"><use href="#i-minus"/></svg></button>
+          <input id="ans" type="number" min="1" max="999" inputmode="numeric" placeholder="? s">
+          <button class="stepb" id="plus"><svg class="ico"><use href="#i-plus"/></svg></button>
+          <button class="btn" id="launch"><svg class="ico"><use href="#i-play"/></svg>Launch</button>
+          <span class="sp"></span>
+          <button class="btn ghost sm" id="h1"><svg class="ico"><use href="#i-bulb"/></svg>Multiples −20</button>
+          <button class="btn ghost sm" id="h2"><svg class="ico"><use href="#i-search"/></svg>Primes −20</button>
+        </div>
+        <div class="hintbox" id="hintbox"></div>
+      </div>
+    </div>
 
-<div class="page" id="p-usages"><div class="pbody"><div class="in">
-  <h2>Where the LCM is used</h2>
-  <p class="lead">Any time things repeat on different cycles, the LCM says when they line up again.</p>
-  <div class="grid g4">
-    <div class="card ucard"><div class="ic">🚦</div><h3>Traffic signals</h3><p>Lights restart together at the LCM of their cycles, giving coordinated "green waves".</p><div class="eg">30, 45 → 90 s</div></div>
-    <div class="card ucard"><div class="ic">🚌</div><h3>Timetables</h3><p>Two routes leaving every 12 and 18 minutes leave together again after the LCM.</p><div class="eg">12, 18 → 36 min</div></div>
-    <div class="card ucard"><div class="ic">➗</div><h3>Fractions</h3><p>The smallest common denominator is the LCM of the denominators.</p><div class="eg">1/4 + 1/6 = 5/12</div></div>
-    <div class="card ucard"><div class="ic">⚙️</div><h3>Gears</h3><p>Meshed gears return to their start after a number of teeth equal to the LCM.</p><div class="eg">12, 18 teeth → 36</div></div>
-    <div class="card ucard"><div class="ic">🎵</div><h3>Music</h3><p>Beats of 3 against 4 land together every LCM beats (polyrhythm).</p><div class="eg">3 vs 4 → 12 beats</div></div>
-    <div class="card ucard"><div class="ic">📅</div><h3>Rosters</h3><p>Teams rotating every 4 and 6 days work the same day again after the LCM.</p><div class="eg">4, 6 → 12 days</div></div>
-    <div class="card ucard"><div class="ic">🪐</div><h3>Calendars and cycles</h3><p>Repeating cycles, such as periods in whole years, realign after the LCM.</p><div class="eg">4, 7 years → 28</div></div>
-    <div class="card ucard"><div class="ic">🏭</div><h3>Factory timing</h3><p>Machines with different service intervals need a shared stop time.</p><div class="eg">20, 30, 50 → 300 min</div></div>
   </div>
-</div></div></div>
-
-<div class="page" id="p-traffic"><div class="pbody"><div class="in">
-  <h2>Traffic signals in numbers</h2>
-  <p class="lead">Engineers choose cycle lengths that share factors so lights line up. See how the numbers change the wait.</p>
-  <div class="card">
-    <table>
-      <tr><th>Cycles (s)</th><th>LCM (s)</th><th>Syncs per hour</th><th>Why</th></tr>
-      <tr><td>30, 60, 90</td><td>180</td><td>20</td><td>Many shared factors, so they sync often</td></tr>
-      <tr><td>40, 60, 80</td><td>240</td><td>15</td><td>Common factor of 20</td></tr>
-      <tr><td>45, 50, 70</td><td>3150</td><td>1.14</td><td>Awkward factors, so rarely in sync</td></tr>
-      <tr><td>7, 11, 13</td><td>1001</td><td>3.6</td><td>All prime, so LCM is the full product</td></tr>
-    </table>
-  </div>
-</div></div></div>
-
-<div class="page" id="p-challenge"><div class="pbody"><div class="in">
-  <h2>Challenge</h2>
-  <p class="lead">Test yourself. Answer, then check.</p>
-  <div class="card">
-    <h3 id="qtext" style="font-size:19px;margin:0"></h3>
-    <div class="q"><input id="ans" type="number" inputmode="numeric" placeholder="seconds" style="width:130px"><button class="btn" id="check">Check</button><button class="btn ghost" id="next">New question</button></div>
-    <div class="fb" id="fb"></div>
-  </div>
-</div></div></div>
-
-<div class="page" id="p-summary"><div class="pbody"><div class="in">
-  <h2>Project summary</h2>
-  <p class="lead">What we found.</p>
-  <div class="grid g3">
-    <div class="card"><div class="step">Question</div><h3>When do lights sync?</h3><p>If several lights restart their cycle at the same instant, when do they next restart together?</p></div>
-    <div class="card"><div class="step">Finding</div><h3>The LCM</h3><p>The answer is always the LCM of the cycle lengths. Lights with a shared factor sync much sooner than coprime ones.</p></div>
-    <div class="card"><div class="step">Takeaway</div><h3>Small to huge</h3><p>LCM(a, b, c) can be as small as the largest cycle, or as large as a × b × c when they are pairwise coprime.</p></div>
-  </div>
-</div></div></div>
-
-</main>
 </div>
+
+<div class="modal" id="result"><div class="mcard" id="rcard"></div></div>
+
+<div class="modal" id="board"><div class="mcard wide" style="max-width:480px">
+  <div class="top"><h2>Leaderboard</h2><button class="btn ghost sm" id="closeBoard"><svg class="ico"><use href="#i-close"/></svg></button></div>
+  <div class="src" id="boardSrc"></div>
+  <div id="boardList"></div>
+</div></div>
+
+<div class="modal" id="learn"><div class="mcard wide">
+  <div class="top"><h2>Learn</h2><button class="btn ghost sm" id="closeLearn"><svg class="ico"><use href="#i-close"/></svg></button></div>
+  <div class="tabs"><button class="btn ghost sm on" data-t="h">Play</button><button class="btn ghost sm" data-t="m">Methods</button><button class="btn ghost sm" data-t="u">Uses</button></div>
+  <div id="tab-h">
+    <div class="grid g4">
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-eye"/></svg></div><h3>Look</h3>All green at 0 s</div>
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-calc"/></svg></div><h3>Solve</h3>Find the LCM</div>
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-rocket"/></svg></div><h3>Launch</h3>Type seconds, go</div>
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-star"/></svg></div><h3>Score</h3>Wrong = lose a life</div>
+    </div>
+  </div>
+  <div id="tab-m" style="display:none">
+    <div class="grid g3">
+      <div class="mini"><h3>List multiples</h3>4: 4, 8, <b style="color:var(--g)">12</b><br>6: 6, <b style="color:var(--g)">12</b></div>
+      <div class="mini"><h3>Prime factors</h3>4 = 2², 6 = 2 × 3<br>2² × 3 = <b style="color:var(--g)">12</b></div>
+      <div class="mini"><h3>GCD shortcut</h3>GCD(4, 6) = 2<br>4 × 6 ÷ 2 = <b style="color:var(--g)">12</b></div>
+    </div>
+  </div>
+  <div id="tab-u" style="display:none">
+    <div class="grid g4">
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-light"/></svg></div><h3>Signals</h3><div class="e">30, 45 → 90 s</div></div>
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-bus"/></svg></div><h3>Timetables</h3><div class="e">12, 18 → 36 min</div></div>
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-divide"/></svg></div><h3>Fractions</h3><div class="e">1/4 + 1/6 → 12</div></div>
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-gear"/></svg></div><h3>Gears</h3><div class="e">12, 18 → 36</div></div>
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-music"/></svg></div><h3>Music</h3><div class="e">3 vs 4 → 12</div></div>
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-calendar"/></svg></div><h3>Rosters</h3><div class="e">4, 6 → 12 days</div></div>
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-planet"/></svg></div><h3>Cycles</h3><div class="e">4, 7 yrs → 28</div></div>
+      <div class="mini"><div class="i"><svg class="ico"><use href="#i-factory"/></svg></div><h3>Factories</h3><div class="e">20, 30, 50 → 300</div></div>
+    </div>
+  </div>
+</div></div>
 
 <script>
 const $=s=>document.querySelector(s);
 const gcd=(a,b)=>b?gcd(b,a%b):a, lcm2=(a,b)=>a/gcd(a,b)*b;
-const COL=['#ff7a7a','#ffc53d','#5ab0ff'];
-const N=[4,6,9];
-let t=0,playing=true,speed=2,syncs=0;
-
-const lightHTML=cls=>`<div class="tl ${cls||''}"><i class="r"></i><i class="y"></i><i class="g"></i></div>`;
-function setLight(el,p){const [r,y,g]=el.querySelectorAll('i');g.classList.toggle('on',p<.5);y.classList.toggle('on',p>=.5&&p<.6);r.classList.toggle('on',p>=.6)}
-const primeFactors=n=>{const f={};for(let p=2;p*p<=n;p++)while(n%p===0){f[p]=(f[p]||0)+1;n/=p}if(n>1)f[n]=(f[n]||0)+1;return f};
-const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
-const facStr=f=>Object.entries(f).map(([p,e])=>p+(e>1?sup(e):'')).join(' × ')||'1';
-
-const hero=$('#heroLights');
-[0,1,2].forEach(()=>hero.insertAdjacentHTML('beforeend',lightHTML()));
-const heroEls=[...hero.children];
-
-const lanes=$('#lanes');
-N.forEach((n,i)=>lanes.insertAdjacentHTML('beforeend',`<div class="lane">${lightHTML('sm')}<div class="c"><div class="val" id="v${i}">${n}s</div><label>Light ${'ABC'[i]} cycle</label><input type="range" min="2" max="15" value="${n}" data-i="${i}"><div class="cnt" id="c${i}"></div></div></div>`));
-const laneEls=[...lanes.querySelectorAll('.tl')];
-lanes.addEventListener('input',e=>{const i=+e.target.dataset.i;N[i]=+e.target.value;$('#v'+i).textContent=N[i]+'s';restart();info()});
-
-const L=()=>N.reduce(lcm2);
-
-function multsHTML(nums,l,max){
-  return nums.map((n,i)=>{
-    const total=l/n,shown=Math.min(total,max),a=[];
-    for(let k=1;k<=shown;k++)a.push(k*n===l?`<b>${k*n}</b>`:k*n);
-    return `<div><span class="dot" style="background:${COL[i]||'#fff'}"></span>${n}: ${a.join(', ')}${total>shown?`, … , <b>${l}</b>`:''}</div>`;
-  }).join('');
-}
-
-function info(){
-  const l=L();
-  $('#lcm').textContent=l+' s';
-  $('#lcmtxt').textContent=`LCM(${N.join(', ')}) = ${l}`;
-  $('#mults').innerHTML=multsHTML(N,l,6);
-  $('#mults2').innerHTML=multsHTML(N,l,8);
-  N.forEach((n,i)=>$('#c'+i).textContent=`restarts ${l/n}× by ${l}s`);
-  const hi={};let fh='';
-  N.forEach(n=>{const f=primeFactors(n);Object.entries(f).forEach(([p,e])=>{hi[p]=Math.max(hi[p]||0,e)});fh+=`${n} = ${facStr(f)}<br>`});
-  fh+=`<b class="h">LCM = ${facStr(hi)} = ${l}</b>`;
-  $('#fac').innerHTML=fh;
-  const a=N[0],b=N[1],g=gcd(a,b);
-  $('#gcdline').innerHTML=`Using A and B:<br>GCD(${a}, ${b}) = ${g}<br>LCM = ${a} × ${b} ÷ ${g} = <b class="h">${a*b/g}</b>`;
-  drawTimeline();
-}
-
-function drawTimeline(){
-  const l=L(),x0=50,x1=880;let s='';
-  N.forEach((n,i)=>{
-    const y=18+i*26;
-    s+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#2a3644"/><text x="14" y="${y+5}" fill="${COL[i]}" font-size="14" font-weight="700">${'ABC'[i]}</text>`;
-    const cnt=l/n;
-    for(let k=0;k<=cnt;k++)s+=`<circle cx="${x0+(k*n/l)*(x1-x0)}" cy="${y}" r="${cnt>120?1.5:4}" fill="${COL[i]}"/>`;
-  });
-  s+=`<text x="${x0}" y="112" fill="#9aa8b6" font-size="12">0</text><text x="${x1}" y="112" fill="#3ddc84" font-size="13" text-anchor="end" font-weight="700">${l}s (LCM)</text>`;
-  s+=`<line x1="${x1}" x2="${x1}" y1="4" y2="96" stroke="#3ddc84" stroke-dasharray="4 4"/><line id="head" x1="${x0}" x2="${x0}" y1="4" y2="96" stroke="#fff" stroke-width="2"/>`;
-  $('#tlsvg').innerHTML=s;
-}
-
-function restart(){t=0;syncs=0;$('#syncs').textContent=0;const f=$('#flash');f.className='flash';f.textContent='Waiting for the lights to sync…'}
-$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'Pause':'Play'};
-$('#reset').onclick=restart;
-$('#speed').onchange=e=>speed=+e.target.value;
-
-let prev=performance.now(),flashT=0;
-function frame(now){
-  const dt=Math.min((now-prev)/1000,.2);prev=now;
-  if(playing){
-    const old=t;t+=dt*speed;const l=L();
-    if(Math.floor(t/l)>Math.floor(old/l)){
-      syncs++;$('#syncs').textContent=syncs;
-      const f=$('#flash');f.className='flash hit';f.textContent=`All green together at ${Math.floor(t/l)*l}s 🟢🟢🟢`;flashT=1.4;
+// fresh numbers every game: [count, [min,max], LCM cap], easy to hard
+const TIERS=[[2,[2,9],40],[2,[3,10],48],[2,[4,15],90],[2,[6,16],120],[3,[3,12],120],[3,[4,12],150],[3,[4,18],250],[3,[6,20],300],[3,[6,27],500],[3,[8,30],600]];
+const SPARE=[[4,6],[3,5],[6,8],[4,6,9],[5,10,15],[10,14],[8,12,18],[12,15,20],[7,9,14],[12,18,27]];
+function genLevels(){
+  const out=[],seen=new Set();
+  TIERS.forEach(([k,[lo,hi],cap],n)=>{
+    for(let tries=0;tries<800;tries++){
+      const s=new Set();while(s.size<k)s.add(lo+Math.floor(Math.random()*(hi-lo+1)));
+      const a=[...s].sort((x,y)=>x-y),l=a.reduce(lcm2),key=a.join();
+      const needsAll=k<3||a.every((_,i)=>a.filter((_,j)=>j!==i).reduce(lcm2)!==l);
+      if(l>a[k-1]&&l<=cap&&needsAll&&!seen.has(key)){seen.add(key);out.push(a);return}
     }
+    out.push(SPARE[n]);
+  });
+  return out;
+}
+let LEVELS=genLevels();
+const COL=['#ff7a7a','#ffc83d','#5ab0ff'];
+const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+const pf=n=>{const f={};for(let p=2;p*p<=n;p++)while(n%p===0){f[p]=(f[p]||0)+1;n/=p}if(n>1)f[n]=(f[n]||0)+1;return f};
+const fs=f=>Object.entries(f).map(([p,e])=>p+(e>1?sup(e):'')).join(' × ');
+const ico=(n,c)=>`<svg class="ico ${c||''}"><use href="#i-${n}"/></svg>`;
+const lightHTML=()=>'<div class="tl"><i class="r"></i><i class="y"></i><i class="g"></i></div>';
+function setLight(el,s){const [r,y,g]=el.querySelectorAll('i');r.classList.toggle('on',s==='r');y.classList.toggle('on',s==='y');g.classList.toggle('on',s==='g')}
+const stateOf=(k,n)=>{const m=k%n;return m===0?'g':m===n-1?'y':'r'};
+
+// custom graphics
+const CAR=`<svg viewBox="0 0 120 56"><path d="M30 26L42 10H78L94 26z" fill="#2bc97a"/><path d="M44 14H58V25H37zM62 14H75L87 25H62z" fill="#bfe8ff"/><rect x="6" y="24" width="108" height="19" rx="7" fill="#35e08a"/><rect x="104" y="29" width="10" height="5" rx="2" fill="#ffc83d"/><rect x="6" y="29" width="6" height="5" rx="2" fill="#ff5a5f"/><circle cx="32" cy="44" r="10" fill="#0a0f15" stroke="#5a6676" stroke-width="2"/><circle cx="32" cy="44" r="3.5" fill="#9aa8b6"/><circle cx="90" cy="44" r="10" fill="#0a0f15" stroke="#5a6676" stroke-width="2"/><circle cx="90" cy="44" r="3.5" fill="#9aa8b6"/></svg>`;
+function burst(r1,r2,fill){let p='';for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?r2:r1;p+=`${30+r*Math.cos(a)},${30+r*Math.sin(a)} `}return `<polygon points="${p}" fill="${fill}"/>`}
+const CRASH=`<svg viewBox="0 0 60 60" style="width:70px;height:70px;margin-top:-18px">${burst(29,13,'#ffc83d')}<g transform="translate(30 30) scale(.55) translate(-30 -30)">${burst(29,13,'#ff5a5f')}</g></svg>`;
+const hearts=n=>[0,1,2].map(i=>`<svg class="ico heart${i<n?'':' lost'}"><use href="#i-heart"/></svg>`).join('');
+const stars=n=>`<div class="stars">${[0,1,2].map(i=>`<svg class="ico star${i<n?' on':''}"><use href="#i-star"/></svg>`).join('')}</div>`;
+
+let runId=0,lvl=0,lives=3,score=0,streak=0,cycles=[],L=0,hints=0,t0=0,phase='idle',best=0,hintUsed=[false,false];
+try{best=+localStorage.getItem('gw-best')||0}catch(e){}
+const showBest=()=>$('#best').textContent=best?`Best score: ${best}`:'';
+showBest();
+
+const sl=$('#startLights');
+[0,1,2].forEach(()=>sl.insertAdjacentHTML('beforeend',lightHTML()));
+const slEls=[...sl.children],slN=[4,6,9];
+setInterval(()=>{if(!$('#s-start').classList.contains('on'))return;const k=Math.floor(Date.now()/700);slEls.forEach((el,i)=>setLight(el,stateOf(k,slN[i])))},350);
+
+function hud(){
+  $('#pips').innerHTML=LEVELS.map((_,i)=>`<span class="pip${i<lvl?' done':i===lvl?' cur':''}"></span>`).join('');
+  $('#hLives').innerHTML=hearts(lives);$('#hScore').textContent=score;
+}
+hud();
+const screen=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+
+function startGame(){LEVELS=genLevels();lvl=0;lives=3;score=0;streak=0;screen('s-game');loadLevel()}
+function loadLevel(){
+  cycles=LEVELS[lvl];L=cycles.reduce(lcm2);hints=0;hintUsed=[false,false];phase='plan';t0=Date.now();
+  $('#poles').innerHTML=cycles.map((n,i)=>`<div class="pole">${lightHTML()}<div class="lab" style="color:${COL[i]}">${'ABC'[i]} · ${n}s</div><div class="ph" id="ph${i}">0/${n}</div><div class="post"></div></div>`).join('');
+  paint(0);
+  const car=$('#car');car.className='car';car.innerHTML=CAR;car.style.transition='none';car.style.left='3%';void car.offsetWidth;car.style.transition='';
+  $('#banner').classList.remove('on');$('#hintbox').className='hintbox';
+  ['#h1','#h2','#launch','#ans','#plus','#minus'].forEach(s=>$(s).disabled=false);
+  $('#ans').value='';hud();setTimeout(()=>$('#ans').focus(),50);
+}
+function paint(tick){
+  document.querySelectorAll('.pole').forEach((p,i)=>{const n=cycles[i];setLight(p,stateOf(tick,n));$('#ph'+i).textContent=`${tick%n}/${n}`});
+  $('#clock').textContent=tick+'s';
+}
+function banner(txt){const b=$('#banner');b.textContent=txt;b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),1100)}
+function hint(html){const h=$('#hintbox');h.innerHTML=html;h.className='hintbox on'}
+
+$('#h1').onclick=()=>{if(phase!=='plan')return;if(!hintUsed[0]){hintUsed[0]=true;hints++}
+  hint(cycles.map((n,i)=>`${'ABC'[i]}: ${[1,2,3,4,5,6,7,8].map(k=>k*n).join(', ')}, …`).join('<br>'))};
+$('#h2').onclick=()=>{if(phase!=='plan')return;if(!hintUsed[1]){hintUsed[1]=true;hints++}
+  hint(cycles.map(n=>`${n} = ${fs(pf(n))}`).join(' &nbsp;·&nbsp; ')+'<br>Highest power of each prime, multiplied.')};
+$('#minus').onclick=()=>{$('#ans').value=Math.max(1,(+$('#ans').value||1)-1)};
+$('#plus').onclick=()=>{$('#ans').value=Math.min(999,(+$('#ans').value||0)+1)};
+$('#ans').addEventListener('keydown',e=>{if(e.key==='Enter')launch()});
+$('#launch').onclick=launch;
+
+function launch(){
+  if(phase!=='plan')return;
+  const T=Math.floor(+$('#ans').value);
+  if(!(T>=1&&T<=999)){hint('Enter a whole number, 1 to 999.');$('#ans').focus();return}
+  phase='run';const secs=(Date.now()-t0)/1000,id=runId;
+  ['#h1','#h2','#launch','#ans','#plus','#minus'].forEach(s=>$(s).disabled=true);
+  const rate=Math.max(3,T/7),start=performance.now();let last=-1;
+  (function f(now){
+    if(id!==runId)return;
+    const t=Math.min(T,(now-start)/1000*rate),tick=Math.floor(t+1e-9);
+    if(tick!==last){last=tick;paint(tick);if(tick>0&&tick<T&&cycles.every(n=>tick%n===0))banner(`All green at ${tick}s`)}
+    if(t>=T){paint(T);judge(T,secs,id);return}
+    requestAnimationFrame(f);
+  })(start);
+}
+function judge(T,secs,id){
+  const ok=cycles.every(n=>T%n===0),least=T===L,car=$('#car'),sc=$('#scene').getBoundingClientRect();
+  if(ok){
+    car.style.left=(sc.width-90)+'px';banner('GREEN WAVE');
+    setTimeout(()=>{if(id===runId)success(T,least,secs)},1500);
+  }else{
+    const bad=cycles.map((n,i)=>i).filter(i=>T%cycles[i]!==0),first=document.querySelectorAll('.pole')[bad[0]].getBoundingClientRect();
+    car.className='car crash';car.style.left=Math.max(10,first.left-sc.left-80)+'px';
+    setTimeout(()=>{if(id===runId)car.innerHTML=CRASH},900);
+    setTimeout(()=>{if(id===runId)fail(T,bad)},1700);
   }
-  if(flashT>0){flashT-=dt;if(flashT<=0)$('#flash').className='flash'}
-  laneEls.forEach((el,i)=>setLight(el,(t%N[i])/N[i]));
-  heroEls.forEach((el,i)=>setLight(el,((now/1000)%[4,6,9][i])/[4,6,9][i]));
-  $('#clock').textContent=Math.floor(t);
-  const h=$('#head');if(h){const x=50+((t%L())/L())*830;h.setAttribute('x1',x);h.setAttribute('x2',x)}
-  requestAnimationFrame(frame);
 }
-info();requestAnimationFrame(frame);
-
-// challenge
-let ans=0;
-function newQ(){
-  const sets=[[4,6],[6,8],[5,10,15],[3,4,5],[6,9,12],[8,12],[7,9],[10,12,15],[4,9,14]];
-  const s=sets[Math.floor(Math.random()*sets.length)];
-  ans=s.reduce(lcm2);
-  $('#qtext').textContent=`Lights with timers of ${s.join(', ')} seconds all turn green at 0. After how many seconds do they next turn green together?`;
-  $('#ans').value='';$('#fb').textContent='';
+const modal=html=>{$('#rcard').innerHTML=html;$('#result').classList.add('on')};
+const closeModal=()=>$('#result').classList.remove('on');
+function success(T,least,secs){
+  const last=lvl===LEVELS.length-1,next=()=>{closeModal();last?victory():(lvl++,loadLevel())};
+  const nextLbl=last?'Finish':`Next${ico('right')}`;
+  if(least){
+    const base=Math.max(20,100-hints*20),time=Math.max(0,Math.round(50-secs*1.5)),sb=streak*10,pts=base+time+sb,st=hints===0?3:hints===1?2:1;
+    streak++;score+=pts;hud();
+    modal(`<h2>Green wave!</h2>${stars(st)}<div class="total">+${pts}</div><p class="sum">Base <b>${base}</b> · Speed <b>+${time}</b> · Streak <b>+${sb}</b></p><div class="row"><button class="btn lg" id="nextBtn">${nextLbl}</button></div>`);
+    $('#nextBtn').onclick=next;
+  }else{
+    streak=0;score+=30;hud();
+    modal(`<h2>Works, but…</h2><p>All were green first at <b>${L}s</b>. Find the <b>least</b>.</p><div class="total">+30</div><div class="row"><button class="btn ghost" id="retryBtn">${ico('retry')}Retry</button><button class="btn" id="nextBtn">${nextLbl}</button></div>`);
+    $('#retryBtn').onclick=()=>{closeModal();score-=30;hud();loadLevel()};
+    $('#nextBtn').onclick=next;
+  }
 }
-$('#check').onclick=()=>{
-  const v=+$('#ans').value,f=$('#fb');if(!v){f.textContent='';return}
-  f.className='fb '+(v===ans?'ok':'no');
-  f.textContent=v===ans?`Correct! The LCM is ${ans}.`:'Not quite. List multiples of each number and find the first match.';
-};
-$('#next').onclick=newQ;newQ();
-
-// calculator
-function calc(){
-  const nums=$('#cin').value.split(/[\s,]+/).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=1000).slice(0,4);
-  if(nums.length<2){$('#cres').textContent='–';$('#cs1').textContent='Enter at least two whole numbers.';$('#cs2').textContent='';$('#cs3').textContent='';return}
-  const l=nums.reduce(lcm2);
-  $('#cres').textContent=l;
-  $('#cs1').innerHTML=multsHTML(nums,l,6)+'<br>First number in every list = LCM.';
-  const hi={};let h='';
-  nums.forEach(n=>{const f=primeFactors(n);Object.entries(f).forEach(([p,e])=>{hi[p]=Math.max(hi[p]||0,e)});h+=`${n} = ${facStr(f)}<br>`});
-  $('#cs2').innerHTML=h+`<b class="h">LCM = ${facStr(hi)} = ${l}</b>`;
-  let acc=nums[0],g3='';
-  for(let i=1;i<nums.length;i++){const g=gcd(acc,nums[i]),r=acc/g*nums[i];g3+=`LCM(${acc}, ${nums[i]}) = ${acc}×${nums[i]}÷${g} = <b class="h">${r}</b><br>`;acc=r}
-  $('#cs3').innerHTML=g3;
+function fail(T,bad){
+  lives--;streak=0;hud();
+  const lines=bad.slice(0,3).map(i=>`<b>${'ABC'[i]}</b> (${cycles[i]}s) is at ${T%cycles[i]}/${cycles[i]}`).join('<br>');
+  if(lives<=0){
+    if(score>best){best=score;try{localStorage.setItem('gw-best',best)}catch(e){}}
+    recordScore(false);
+    modal(`<h2>Game over</h2><p>${lines}</p><div class="total">${score}</div><p class="sum">Level <b>${lvl+1}</b> of ${LEVELS.length}</p>${endButtons(false)}`);
+    wireEnd(()=>{showBest();startGame()});
+  }else{
+    modal(`<h2>Crash!</h2><p>${lines}</p><div class="chip" style="display:inline-flex;margin:6px 0 12px">${hearts(lives)}</div><div class="row"><button class="btn lg" id="againBtn">Try again</button></div>`);
+    $('#againBtn').onclick=()=>{closeModal();loadLevel()};
+  }
 }
-$('#cgo').onclick=calc;
-$('#cin').addEventListener('keydown',e=>{if(e.key==='Enter')calc()});
-calc();
+function victory(){
+  if(score>best){best=score;try{localStorage.setItem('gw-best',best)}catch(e){}}
+  recordScore(true);
+  modal(`<svg class="ico trophy"><use href="#i-trophy"/></svg><h2>LCM Master!</h2><div class="total">${score}</div>${endButtons(true)}`);
+  wireEnd(startGame);
+}
 
-// pages
-const PAGES=[['home','Idea'],['simulator','Simulator'],['methods','Methods'],['calculator','Calculator'],['usages','Usages'],['traffic','Traffic'],['challenge','Challenge'],['summary','Summary']];
-PAGES.forEach(([id,name],i)=>{
-  $('#nav').insertAdjacentHTML('beforeend',`<a href="#${id}">${name}</a>`);
-  const prev=PAGES[i-1],next=PAGES[i+1];
-  const dots=PAGES.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
-  $('#p-'+id).insertAdjacentHTML('beforeend',`<div class="pager"><div class="in">${prev?`<a class="btn ghost" href="#${prev[0]}">← ${prev[1]}</a>`:'<span></span>'}<div class="dots">${dots}</div>${next?`<a class="btn" href="#${next[0]}">Next: ${next[1]} →</a>`:'<a class="btn" href="#home">Back to start</a>'}</div></div>`);
+// leaderboard
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const cleanNick=s=>String(s||'').replace(/[<>]/g,'').trim().slice(0,14)||'Player';
+let nick=cleanNick(LS.get('gw-nick','')),local=LS.get('gw-local',[]),lastLocal=null,lastRun=null;
+let db=null,myId=null,boardRows=null,boardState='loading',boardNote='',chain=Promise.resolve();
+
+async function initDB(){
+  try{
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d)return;
+    db=d;myId=u?await u.id():null;
+    const tm=setTimeout(()=>{if(boardState==='loading'){boardState='slow';renderBoard()}},10000);
+    db.collection('scores').orderBy('best','desc').limit(100).onSnapshot(
+      s=>{clearTimeout(tm);boardRows=s.docs.map(d=>({id:d.id,...d.data()}));boardState='ok';renderBoard()},
+      e=>{clearTimeout(tm);boardState='error';renderBoard()});
+    renderBoard();
+  }catch(e){}
+}
+function recordScore(win){
+  lastRun={best:score,level:win?LEVELS.length:lvl+1,win:!!win};
+  lastLocal={nick,best:lastRun.best,level:lastRun.level};
+  local.push(lastLocal);local.sort((a,b)=>b.best-a.best);local=local.slice(0,50);LS.set('gw-local',local);
+  submitScore();
+}
+function submitScore(){
+  chain=chain.then(async()=>{
+    if(!db||!myId||!lastRun||lastRun.best<=0)return;
+    try{
+      const ref=db.doc('scores/'+myId),cur=await ref.get(),prev=cur.exists?cur.data():null;
+      if(!prev||lastRun.best>prev.best)await ref.set({nick,best:lastRun.best,level:lastRun.level,win:lastRun.win,ts:Date.now()});
+      else if(prev.nick!==nick)await ref.set({...prev,nick});
+      boardNote='';
+    }catch(e){boardNote='could not save to the shared board'}
+    renderBoard();
+  });
+  return chain;
+}
+const endButtons=win=>`<div class="nickrow"><input id="nick" maxlength="14" placeholder="Your name"></div><div class="src" style="margin:0 0 6px;text-align:left">Leaderboard · <span id="endSrc"></span></div><div id="endBoard" style="text-align:left;margin-bottom:14px"></div><div class="row"><button class="btn lg" id="againBtn">${ico('retry')}Again</button><button class="btn ghost" id="rankBtn">${ico('trophy')}Ranks</button>${win?'<button class="btn ghost" id="homeBtn">Home</button>':''}</div>`;
+function wireEnd(again){
+  $('#nick').value=nick;renderBoard();
+  const commit=async()=>{
+    const n=cleanNick($('#nick').value);
+    if(n!==nick){nick=n;LS.set('gw-nick',nick);if(lastLocal){lastLocal.nick=nick;LS.set('gw-local',local)}await submitScore()}
+  };
+  $('#againBtn').onclick=async()=>{await commit();closeModal();again()};
+  $('#rankBtn').onclick=async()=>{await commit();openBoard()};
+  const h=$('#homeBtn');if(h)h.onclick=async()=>{await commit();goHome()};
+}
+function renderBoard(){
+  fillBoard($('#boardList'),$('#boardSrc'),10);
+  const e=$('#endBoard');if(e)fillBoard(e,$('#endSrc'),5);
+}
+function fillBoard(list,srcEl,limit){
+  list.textContent='';
+  const msg=t=>{const d=document.createElement('div');d.className='bmsg';d.textContent=t;list.appendChild(d)};
+  let rows=null;
+  if(db){
+    srcEl.textContent='Shared leaderboard'+(boardNote?' · '+boardNote:'');
+    if(boardState==='ok')rows=boardRows;
+    else return msg(boardState==='error'?'Cannot reach the leaderboard right now.':boardState==='slow'?'Still loading…':'Loading…');
+  }else{
+    srcEl.textContent='Saved on this device';rows=local;
+  }
+  if(!rows.length)return msg('No scores yet. Be the first!');
+  const isMine=r=>db?(myId&&r.id===myId):r===lastLocal;
+  const mi=rows.findIndex(isMine);
+  const add=(r,i)=>{
+    const row=document.createElement('div');row.className='rk'+(isMine(r)?' me':'');
+    const rn=document.createElement('span');rn.className='rn'+(i<3?' r'+(i+1):'');rn.textContent=i+1;
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=cleanNick(r.nick);
+    const lv=document.createElement('span');lv.className='lv';lv.textContent=r.level?'Level '+(Number(r.level)||0):'';
+    const sc=document.createElement('span');sc.className='sc';sc.textContent=Number(r.best)||0;
+    row.append(rn,nm,lv,sc);list.appendChild(row);
+  };
+  rows.slice(0,limit).forEach(add);
+  if(mi>=limit){
+    const g=document.createElement('div');g.className='bmsg';g.style.padding='2px';g.textContent='...';list.appendChild(g);
+    add(rows[mi],mi);
+  }
+}
+function openBoard(){renderBoard();$('#board').classList.add('on')}
+$('#rankNav').onclick=openBoard;
+$('#rankBtn0').onclick=openBoard;
+$('#closeBoard').onclick=()=>$('#board').classList.remove('on');
+if(typeof claude!=='undefined')initDB();
+
+function goHome(){runId++;phase='idle';closeModal();$('#learn').classList.remove('on');$('#board').classList.remove('on');showBest();screen('s-start')}
+$('#homeNav').onclick=goHome;
+$('#learnBtn').onclick=()=>$('#learn').classList.add('on');
+$('#closeLearn').onclick=()=>$('#learn').classList.remove('on');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['h','m','u'].forEach(k=>$('#tab-'+k).style.display=b.dataset.t===k?'':'none');
 });
-function route(){
-  let id=location.hash.slice(1);if(!PAGES.some(p=>p[0]===id))id='home';
-  PAGES.forEach(([p])=>$('#p-'+p).classList.toggle('active',p===id));
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+id));
-  if(id==='simulator')restart();
-}
-window.addEventListener('hashchange',route);
-route();
+
+$('#playBtn').onclick=()=>screen('s-intro1');
+$('#skipBtn').onclick=startGame;
+$('#i1back').onclick=()=>screen('s-start');
+$('#i1next').onclick=()=>screen('s-intro2');
+$('#i2back').onclick=()=>screen('s-intro1');
+$('#i2play').onclick=startGame;
+const dN=[4,6];
+$('#demoLights').innerHTML=dN.map((n,i)=>`<div class="dp">${lightHTML()}<div class="lab">${'AB'[i]} · ${n}s</div></div>`).join('');
+const dEls=[...document.querySelectorAll('#demoLights .tl')];
+let dk=0;
+setLight(dEls[0],'g');setLight(dEls[1],'g');
+setInterval(()=>{
+  if(!$('#s-intro1').classList.contains('on'))return;
+  dk=(dk+1)%14;const k=Math.min(dk,12);
+  dEls.forEach((el,i)=>setLight(el,stateOf(k,dN[i])));
+  $('#demoClock').textContent=k+'s';
+  $('#demoNote').textContent=k===12?'Both green: the LCM!':k===0?'Both green at 0 s':k%6===0?'B restarts':k%4===0?'A restarts':'';
+},850);
 </script>
 </body>
 </html>
